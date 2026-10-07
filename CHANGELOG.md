@@ -4,6 +4,17 @@ Toutes les modifications notables de ce module sont documentées ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et le module suit le [Versionnement sémantique](https://semver.org/lang/fr/).
 
+## [1.1.2] - 2026-10-07
+
+### Modifié
+
+- **Onglet « Modules ZM40 » toujours présent**, avec la liste des modules puis l'interrupteur réseau, qui n'apparaissait pas dans la configuration.
+- **Interrupteur réseau coupé : la liste des modules reste affichée.** Il arrête seulement sa mise à jour depuis zm40.com ; avant, la liste disparaissait. Composant commun ZM40 1.4, qui n'affiche plus non plus le module dans sa propre liste.
+
+### Corrigé
+
+- **Enregistrer la configuration ne coupe plus les appels réseau.** Le réglage était remis à zéro à chaque enregistrement, ce qui faisait disparaître la liste des modules.
+
 ## [1.1.1] - 2026-09-30
 
 ### Sécurité

@@ -41,7 +41,7 @@ class B2bRegistration extends Module
     {
         $this->name = 'b2bregistration';
         $this->tab = 'administration';
-        $this->version = '1.1.1';
+        $this->version = '1.1.2';
         $this->author = 'ZM40';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -1091,6 +1091,10 @@ class B2bRegistration extends Module
         $output = '';
         if (Tools::isSubmit('submitB2rConfig')) {
             $output .= $this->postProcessConfig();
+        } elseif (Tools::isSubmit('submitB2rNet')) {
+            Configuration::updateValue('ZM40_NET_ENABLED', (int) Tools::getValue('ZM40_NET_ENABLED'));
+            Zm40CommonB2b::clearFeedCache();
+            $output .= $this->displayConfirmation($this->l('Paramètres enregistrés.'));
         }
 
         $this->context->controller->addCSS($this->_path . 'views/css/zm40-common.css');
@@ -1099,6 +1103,7 @@ class B2bRegistration extends Module
         $this->assignZm40();
         $this->context->smarty->assign(array(
             'b2r_form'      => $this->renderConfigForm(),
+            'b2r_form_net'  => $this->renderNetForm(),
             'b2r_rules'     => B2bGroupRule::getAllByScope(),
             'b2r_groups'    => Group::getGroups($this->context->language->id),
             'b2r_pending'   => (int) Db::getInstance()->getValue(
@@ -1136,7 +1141,7 @@ class B2bRegistration extends Module
             'B2R_ALLOW_UPLOAD', 'B2R_REQUIRE_SIRET', 'B2R_REQUIRE_VAT', 'B2R_ENABLE_SIRET',
             'B2R_ENABLE_INSEE', 'B2R_ENABLE_VIES', 'B2R_BLOCK_INVALID', 'B2R_AUTOFILL',
             'B2R_MODERATION', 'B2R_ASSIGN_DOMESTIC', 'B2R_ASSIGN_EU', 'B2R_ASSIGN_WORLD',
-            'B2R_USE_NATIVE_B2B', 'ZM40_NET_ENABLED',
+            'B2R_USE_NATIVE_B2B',
         );
         foreach ($bools as $k) {
             Configuration::updateValue($k, (int) Tools::getValue($k));
@@ -1331,6 +1336,35 @@ class B2bRegistration extends Module
         $helper->fields_value = $this->getConfigFieldsValues();
 
         return $helper->generateForm(array($fields_form));
+    }
+
+    /**
+     * Interrupteur réseau ZM40, en bas de l'onglet « Modules ZM40 ».
+     */
+    private function renderNetForm()
+    {
+        $helper = new HelperForm();
+        $helper->module = $this;
+        $helper->name_controller = $this->name;
+        $helper->token = Tools::getAdminTokenLite('AdminModules');
+        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
+        $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
+        $helper->submit_action = 'submitB2rNet';
+        $helper->fields_value = array('ZM40_NET_ENABLED' => Zm40CommonB2b::isNetEnabled() ? 1 : 0);
+
+        return $helper->generateForm(array(array('form' => array(
+            'legend' => array('title' => $this->l('Mises à jour et modules ZM40'), 'icon' => 'icon-globe'),
+            'input' => array(array(
+                'type' => 'switch', 'name' => 'ZM40_NET_ENABLED', 'is_bool' => true,
+                'label' => $this->l('Vérifier les mises à jour et actualiser la liste des modules ZM40'),
+                'desc' => $this->l('Une fois par jour au plus, une requête anonyme vers zm40.com met la liste à jour et GitHub donne la dernière version. Désactivé, la liste reste affichée telle quelle. Aucune donnée de la boutique n\'est transmise.'),
+                'values' => array(
+                    array('id' => 'zm40_net_on', 'value' => 1, 'label' => $this->l('Oui')),
+                    array('id' => 'zm40_net_off', 'value' => 0, 'label' => $this->l('Non')),
+                ),
+            )),
+            'submit' => array('title' => $this->l('Enregistrer'), 'name' => 'submitB2rNet'),
+        ))));
     }
 
     private function getConfigFieldsValues()

@@ -34,26 +34,34 @@
     </div>
 {/if}
 
-{assign var=zm40_has_modules value=(isset($zm40_modules) && $zm40_modules|@count)}
-
-{if $zm40_has_modules}
-    <ul class="nav nav-tabs" id="b2r-config-tabs">
-        <li class="active"><a href="#b2r-tab-config" data-toggle="tab"><i class="icon-cogs"></i> {l s='Configuration' mod='b2bregistration'}</a></li>
-        <li><a href="#b2r-tab-modules" data-toggle="tab"><i class="icon-th-large"></i> {l s='Modules ZM40' mod='b2bregistration'}</a></li>
-    </ul>
-    <div class="tab-content" style="padding-top:15px;">
-        <div class="tab-pane active" id="b2r-tab-config">
-            {$b2r_form nofilter}
-        </div>
-        <div class="tab-pane" id="b2r-tab-modules">
-            {include file="./_partials/zm40_modules.tpl"}
-        </div>
+<ul class="nav nav-tabs" id="b2r-config-tabs">
+    <li class="active"><a href="#b2r-tab-config" data-toggle="tab"><i class="icon-cogs"></i> {l s='Configuration' mod='b2bregistration'}</a></li>
+    <li><a href="#b2r-tab-modules" data-toggle="tab"><i class="icon-th-large"></i> {l s='Modules ZM40' mod='b2bregistration'}</a></li>
+</ul>
+<div class="tab-content" style="padding-top:15px;">
+    <div class="tab-pane active" id="b2r-tab-config">
+        {$b2r_form nofilter}
     </div>
-{else}
-    {$b2r_form nofilter}
-{/if}
+    <div class="tab-pane" id="b2r-tab-modules">
+        {if isset($zm40_modules) && $zm40_modules|@count}
+            {include file="./_partials/zm40_modules.tpl"}
+        {else}
+            <div class="panel"><p>{l s='Aucun module à afficher pour le moment.' mod='b2bregistration'}</p></div>
+        {/if}
+        {$b2r_form_net nofilter}
+    </div>
+</div>
 
 {* Panel « libre & open source » + prestations — toujours en bas, visible quel que soit l'onglet actif *}
 {include file="./_partials/zm40_panel.tpl"}
 
 {include file="./_partials/zm40_footer.tpl"}
+
+{if isset($smarty.post.submitB2rNet)}
+<script>
+    {* Après l'enregistrement de l'interrupteur, rester sur l'onglet Modules ZM40. *}
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.jQuery) { jQuery('#b2r-config-tabs a[href="#b2r-tab-modules"]').tab('show'); }
+    });
+</script>
+{/if}
